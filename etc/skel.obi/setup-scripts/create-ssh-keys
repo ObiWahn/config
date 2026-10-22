@@ -32,18 +32,18 @@ create_ssh_key(){
 create_ssh_key_ed25519(){
     # 1 - name
     # 2 - outfile
-    create_ssh_key $1 $2 ed25519 4096 $((1024*1024)) ${3:-false}
+    create_ssh_key $1 $2 ed25519 4096 256 ${3:-false}
 } 
 
 create_ssh_key_rsa(){
     # 1 - name
     # 2 - outfile
-    create_ssh_key $1 $2 rsa 4096 $((1024*1024)) ${3:-false}
+    create_ssh_key $1 $2 rsa 4096 256 ${3:-false}
 } 
 
 create_ssh_key_ed25519_quick(){
     # 1 - name 
     # 1 - outfile
-    create_ssh_key $1 $1 ed25519 4096 $((1024*1024)) false
+    create_ssh_key $1 $1 ed25519 4096 256 false
 } 
 
