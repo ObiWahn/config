@@ -2,15 +2,15 @@
 # Copyright - 2010 - Jan Christoph Uhde <Jan@UhdeJC.com>
 ## Fancy Promt
 
-if $(type promptbuilder &>/dev/null) ; then
-    PROMPT_COMMAND='_exit=$?; history -a; PS1="$(promptbuilder "$_exit")"'
+if $(type /usr/local/bin/promptbuilder &>/dev/null) ; then
+    PROMPT_COMMAND='_pb_exit=$?; history -a; _pb_ps1=$(/usr/local/bin/promptbuilder "$_pb_exit")'
+    PS1='${_pb_ps1}'
 
     unset __git_ps1_show_upstream
     unset __git_ps1_colorize_gitstring
     unset __git_eread
     unset __git_sequencer_status
     unset __git_ps1
-
 
 else
     if ! [[ $_red ]]; then
@@ -61,17 +61,17 @@ else
         _git_PROMPT=$(__git_ps1 "git: %s")
     }
     
-    source_file /opt/subversion-prompt/subversion-prompt || source_file ~/.bin/subversion-prompt
-    
-    _get_svn_PROMPT(){
-        unset _svn_PROMPT
-        [[ -e .nosvn ]] && return
-        [[ -n "${NOSVN+set}" ]] && return
-        _svn_PROMPT=$(__svn_stat)
-        if test -n "$_svn_PROMPT"; then
-            _svn_PROMPT="svn: $_svn_PROMPT"
-        fi
-    }
+    #source_file /opt/subversion-prompt/subversion-prompt || source_file ~/.bin/subversion-prompt
+    #
+    #_get_svn_PROMPT(){
+    #    unset _svn_PROMPT
+    #    [[ -e .nosvn ]] && return
+    #    [[ -n "${NOSVN+set}" ]] && return
+    #    _svn_PROMPT=$(__svn_stat)
+    #    if test -n "$_svn_PROMPT"; then
+    #        _svn_PROMPT="svn: $_svn_PROMPT"
+    #    fi
+    #}
     
     _get_go_PROMPT(){
         if [[ -n "$GOPATH" && $GOPATH != "${HOME}/.go" ]]; then
@@ -123,9 +123,9 @@ else
         PROMPT_COMMAND+='; _get_git_PROMPT'
     fi
     
-    if type __svn_stat &>/dev/null && ((UID != 0)); then
-        PROMPT_COMMAND+='; _get_svn_PROMPT'
-    fi
+    #if type __svn_stat &>/dev/null && ((UID != 0)); then
+    #    PROMPT_COMMAND+='; _get_svn_PROMPT'
+    #fi
     
     if ((UID != 0)); then
         PROMPT_COMMAND+='; _get_go_PROMPT'
