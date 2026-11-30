@@ -4,45 +4,6 @@
 alias cd..='cd ..'
 alias rm='rm -I'
 
-rsync-pro(){
-    rsync -avhH --numeric-ids --progress --partial --partial-dir=rsync-partial-dir "$@"
-}
-
-rsync-pro2(){
-    rsync-pro --info=progress2 --no-inc-recursive "$@"
-}
-
-
-rsync-fat(){
-    rsync -rtvhH --modify-window=3 --progress --partial --partial-dir=rsync-partial-dir "$@"
-}
-
-ip-external(){
-    curl "$@" ifconfig.co
-}
-
-ip4-external(){
-    ip-external -4 "$@"
-}
-
-ip6-external(){
-    ip-external -6 "$@"
-}
-
-ip-external-json(){
-    if ! jq . <(curl "$@" ifconfig.co/json 2>/dev/null); then
-        curl "$@" ifconfig.co/json
-    fi
-}
-
-ip4-external-json(){
-    ip-external-json -4 "$@"
-}
-
-ip6-external-json(){
-    ip-external-json -6 "$@"
-}
-
 vim(){
     /usr/bin/vim -p "$@"
 }
@@ -77,7 +38,6 @@ alias dir='ls --format=vertical'
 alias vdir='ls --format=long'
 
 du(){ /usr/bin/du -h "$@" ; }
-bigdirs(){ /usr/bin/du -hsx -- * | sort -rh | head -10; }
 df(){ /bin/df -h "$@" ; }
 
 alias di='/usr/bin/di -h -s -n -t -f Mfpbst -I ext3,ext4,fuseblk,ntfs'
@@ -89,14 +49,6 @@ alias mosh="$_o_system_mosh --server='env MOSH_SERVER_SIGNAL_TMOUT=86400 /usr/bi
 alias bashcheck='shellcheck -x -s bash'
 
 curl() { /usr/bin/curl "$@" ; }
-alias upload-pipe='curl -F"file=@-" https://0x0.st'
-alias upload-txt-pipe='curl "-Ffile=@-;type=text/plain" https://0x0.st'
-upload-file() {
-    curl "-Ffile=@$1" https://0x0.st
-}
-upload-txt() {
-    curl "-Ffile=@$1;type=text/plain" https://0x0.st
-}
 
 ###############################################################################
 #admin stuff
@@ -129,10 +81,6 @@ rgrep() {
     ${_o_system_gnu_grep} -r -E --color --binary-files=text "$@"
 }
 
-rgl() {
-    rg --color=always "$@" | less -R
-}
-
 gps(){
     cmd=(
         "${_o_system_gnu_grep}"
@@ -145,12 +93,6 @@ gps(){
     ps aux | \
     grep -v "${cmd[@]}" | \
     "${cmd[@]}" "$@"
-}
-
-o_pscg(){ ps xawf -eo pid,user,cgroup,args; }
-o_gpscg(){
-    # shellcheck disable=SC2196
-    pscg | gps "$@"
 }
 
 ###############################################################################
