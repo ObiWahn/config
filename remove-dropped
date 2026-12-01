@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# remove-dropped - remove the files that were dropped from bash-config out of /etc/skel*
+#
+# push-updates only copies, it never deletes, so a file that was removed from the repo stays
+# on every machine. The files to remove are listed in removed-files next to this script, one
+# repo path per line (etc/skel.obi/.bashrc.d/all/bash_lib_old), the target is "/" plus that path.
+# Without --delete nothing is changed, the script only prints what it would remove.
+# A path that is still in HEAD is never removed.
+
+ferr() { echo "ERROR: $*"; exit 1; }
+
+usage() {
+    echo "usage: ${0##*/} [--delete]"
+    echo "  prints the files of removed-files that exist in /etc/skel and /etc/skel.obi"
+    echo "  --delete  remove them (needs the rights to write to /etc/skel*)"
+}
+
+delete=false
+case ${1:-} in
+    '') ;;
+    --delete) delete=true ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 1 ;;
+esac
+(( $# <= 1 )) || { usage >&2; exit 1; }
+
+script_dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+cd "$script_dir" || ferr "cannot change to $script_dir"
+
+list=removed-files
+[[ -f $list ]] || ferr "$list not found in $script_dir"
+
+# check the whole list first, so a mistake in it does not leave a half done run
+entries=()
+while IFS= read -r source; do
+    [[ -z $source || $source == '#'* ]] && continue
+    case $source in
+        etc/skel/*|etc/skel.obi/*) ;;
+        *) ferr "$list: '$source' is not below etc/skel/ or etc/skel.obi/" ;;
+    esac
+    [[ $source == *..* ]] && ferr "$list: '$source' contains .."
+    git cat-file -e "HEAD:$source" 2>/dev/null && ferr "$list: '$source' is still in HEAD"
+    entries+=( "$source" )
+done < "$list"
+(( ${#entries[@]} > 0 )) || ferr "$list has no entries"
+
+found=0
+for source in "${entries[@]}"; do
+    target="/$source"
+    [[ -e $target || -L $target ]] || continue
+    found=$(( found + 1 ))
+    if ! $delete; then
+        echo "would remove $target"
+        continue
+    fi
+    [[ -d $target && ! -L $target ]] && ferr "$target is a directory, list files only"
+    rm -f -- "$target" || ferr "cannot remove $target"
+    echo "removed $target"
+
+    # the directory of the file, when it is empty now (never /etc/skel or /etc/skel.obi itself)
+    dir="${source%/*}"
+    [[ $dir == etc/skel || $dir == etc/skel.obi ]] && continue
+    rmdir -- "/$dir" 2>/dev/null && echo "removed empty directory /$dir"
+done
+
+if $delete; then
+    echo "$found of ${#entries[@]} listed files removed"
+else
+    echo "$found of ${#entries[@]} listed files exist, nothing removed (--delete removes them)"
+fi
