@@ -4,10 +4,6 @@
 alias cd..='cd ..'
 alias rm='rm -I'
 
-vim(){
-    /usr/bin/vim -p "$@"
-}
-
 fvim(){
     /usr/bin/vim "$(fzf)" "$@"
 }
@@ -95,11 +91,6 @@ gps(){
 
 ###############################################################################
 # type
-
-type-vim(){
-    file="$(type "$1" | awk '{print $3}')"
-    test -e "$file" && vim "$file"
-}
 
 type-less(){
     file="$(type "$1" | awk '{print $3}')"

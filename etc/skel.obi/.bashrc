@@ -58,7 +58,6 @@ source_file ~/.bashrc.d/all/prompt
 hostname="${HOSTNAME%%.*}"
 
 source_file ~/.bashrc.d/all/basic
-source_file ~/.bashrc.d/all/commands
 source_file ~/.bashrc.d/all/history
 source_file ~/.bashrc.d/user/history
 
