@@ -9,3 +9,15 @@ etc/skel.obi/.bashrc.d/all/scripts/disable_lid
 etc/skel.obi/.bashrc.d/all/scripts/fix_blue_mouse
 etc/skel.obi/.bashrc.d/all/scripts/sync_vim_to
 etc/skel.obi/.bashrc.d/all/scripts/unrz
+etc/skel.obi/setup-scripts/create-ssh-keys
+etc/skel.obi/setup-scripts/create-ssh-new-host-keys
+etc/skel.obi/setup-scripts/create-ssh-user-keys
+etc/skel.obi/setup-scripts/dbus-broker.service
+etc/skel.obi/setup-scripts/dbus.service-install
+etc/skel.obi/setup-scripts/dbus.socket
+etc/skel.obi/setup-scripts/dconf-gnome-terminal-setup
+etc/skel.obi/setup-scripts/disable-pulse-audio
+etc/skel.obi/setup-scripts/ssh-agent.service
+etc/skel.obi/setup-scripts/ssh-agent.service-install
+etc/skel.obi/setup-scripts/update-home
+etc/skel/setup-scripts
