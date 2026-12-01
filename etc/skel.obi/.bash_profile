@@ -24,13 +24,34 @@ add_to_tail_of_PATH() {
 	fi
 }
 
+source_file(){
+    local file_name="$1"
+    local exp_owner="$2"
+
+    if [[ -f "$file_name" ]]; then
+        if [[ -z "$exp_owner" ]]; then
+            source "$file_name"
+        else
+            local owner="$(get_own "$file_name")"
+            if [[ $exp_owner == $owner ]]; then
+                source "$file_name"
+            else
+                echo "$file_name not owned by $exp_owner! Not sourcing file!"
+            fi
+        fi
+        return 0
+    else
+        return 1
+    fi
+}
+export -f source_file
+
 # Add to items to PATH
 add_to_head_of_PATH ~/.bin_safe/wrapper
 add_to_head_of_PATH ~/.bin_safe/sudo
 add_to_head_of_PATH ~/.bin_safe
 
 add_to_tail_of_PATH ~/.bin
-add_to_tail_of_PATH ~/.bashrc.d/all/scripts
 add_to_tail_of_PATH /usr/opt/scripts
 add_to_tail_of_PATH ~/.local/bin
 add_to_tail_of_PATH ~/.cargo/bin
@@ -61,32 +82,27 @@ export LD_LIBRARY_PATH=""
 
 SSH_AUTH_SOCK="${XDG_RUNTIME_DIR}/ssh-agent.socket"; export SSH_AUTH_SOCK
 
-if (( $BASH_VERSINFO >= 4 )); then
-    source ~/.bashrc.d/all/bash_lib
-else
-    ## source file - check that it is the same as in bash_lib
-    source_file(){
-        local file_name="$1"
-        local exp_owner="$2"
 
-        if [[ -f "$file_name" ]]; then
-            if [[ -z "$exp_owner" ]]; then
-                source "$file_name"
-            else
-                local owner="$(get_own "$file_name")"
-                if [[ $exp_owner == $owner ]]; then
-                    source "$file_name"
-                else
-                    echo "$file_name not owned by $exp_owner! Not sourcing file!"
-                fi
-            fi
-            return 0
-        else
-            return 1
-        fi
-    }
-    export -f source_file
-fi
+### colors #######################################################{{{
+_i=0
+for _c in _black _red _green _yellow _blue _magenta _cyan _white; do
+  printf -v "$_c" %s "$(tput setaf "$_i")"
+  ((_i++))
+done
+unset _i _c
+
+_bold=$(tput bold)
+_reset=$(tput sgr0)
+_ret_cols=("$_bold$_red" "$_bold$_green")
+export _black _red _green _yellow _blue _magenta _cyan _white _bold _reset _ret_cols
+### colors - end #################################################}}}
+
+export OBI_DEBUG=5
+export OBI_DEBUG_ACTION='sleep'
+export OBI_ERROR_ACTION='ask'
+
+export OBI_BASH_LIB_SOURCED=true
+
 
 # HOST PROFILE - They must be owned by root
 source_file ~/.bashrc.d/host/profile                         root

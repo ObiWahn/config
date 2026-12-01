@@ -14,28 +14,28 @@ if $(type /usr/local/bin/promptbuilder &>/dev/null) ; then
 
 else
     if ! [[ $_red ]]; then
-        # set colors - could be set in bash_lib
+        # set colors - normally already set by .bash_profile
         _i=0
         for _c in _black _red _green _yellow _blue _magenta _cyan _white; do
           printf -v "$_c" %s "$(tput setaf "$_i")"
           ((_i++))
         done
-    
+
         unset _i _c
         _bold=$(tput bold)
         _reset=$(tput sgr0)
     fi
     # colors for exit status
     _ret_cols=("$_bold$_red" "$_bold$_green")
-    
+
     ## set user and host color
     _user_color="$_green"
     _host_color="$_green"
-    
+
     ## map user/host names to colors
     # the following file contains functions that do the mapping
     source_file ~/.bashrc.d/host/prompt_colors
-    
+
     # get battery status
     _get_batt(){
         local batt
@@ -44,7 +44,7 @@ else
             echo "[$(awk -F ', *' '{print $2}' <<<"$batt")] "
         fi
     }
-    
+
     # show git status
     # script source: /etc/bash_completion.d/git-prompt --> /usr/lib/git-core/git-sh-prompt (part of the git package)
     GIT_PS1_SHOWDIRTYSTATE="yes"
@@ -54,13 +54,13 @@ else
     GIT_PS1_SHOWCONFLICTSTATE="yes"
     GIT_PS1_DESCRIBE_STYLE="branch"
     GIT_PS1_SHOWCOLORHINTS="yes"
-    
+
     _get_git_PROMPT(){
         unset _git_PROMPT
         [[ -n "${NOGIT+set}" ]] && return
         _git_PROMPT=$(__git_ps1 "git: %s")
     }
-    
+
     #source_file /opt/subversion-prompt/subversion-prompt || source_file ~/.bin/subversion-prompt
     #
     #_get_svn_PROMPT(){
@@ -72,7 +72,7 @@ else
     #        _svn_PROMPT="svn: $_svn_PROMPT"
     #    fi
     #}
-    
+
     _get_go_PROMPT(){
         if [[ -n "$GOPATH" && $GOPATH != "${HOME}/.go" ]]; then
             _go_PROMPT="go: $GOPATH"
@@ -80,7 +80,7 @@ else
             unset _go_PROMPT
         fi
     }
-    
+
     ##promt = user@host + :path + git + svn + prompt (with status color)
     prompt=(
         '\[$_user_color\]\u@\[$_reset\]\[$_host_color\]\h\[$_reset\]'
@@ -94,7 +94,7 @@ else
         '${PROMPT_EXTRA+$PROMPT_EXTRA\n}'
         '\[${_ret_cols[!$_exit]}\]»\[$_reset\] '
     )
-    
+
     ## change for plain terminal
     if [[ $(tty) = /dev/tty* ]] && [[ ${_o_os_linux} = "yes" ]]; then
         ## prompt symbol: use $ instead of »
@@ -102,10 +102,10 @@ else
         ## prefix battery status
         prompt=( '\[$_bold$_white\]$(_get_batt)\[$_reset\]' "${prompt[@]}" )
     fi
-    
+
     printf -v PS1 %s "${prompt[@]}"
     unset prompt
-    
+
     prompt_extra(){
         if [[ -z "$*" ]]; then
             unset PROMPT_EXTRA
@@ -113,7 +113,7 @@ else
             export PROMPT_EXTRA="$*"
         fi
     }
-    
+
     # various system vars
     #PROMPT_COMMAND='_exit=$?; history -a; history -c; history -r'
     #PROMPT_COMMAND='_exit=$?; history -a; history -n'
@@ -122,11 +122,11 @@ else
     if type __git_ps1 &>/dev/null && ((UID != 0)); then
         PROMPT_COMMAND+='; _get_git_PROMPT'
     fi
-    
+
     #if type __svn_stat &>/dev/null && ((UID != 0)); then
     #    PROMPT_COMMAND+='; _get_svn_PROMPT'
     #fi
-    
+
     if ((UID != 0)); then
         PROMPT_COMMAND+='; _get_go_PROMPT'
     fi

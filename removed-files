@@ -22,3 +22,5 @@ etc/skel.obi/setup-scripts/ssh-agent.service-install
 etc/skel.obi/setup-scripts/update-home
 etc/skel/setup-scripts
 etc/skel.obi/.bashrc.d/all/commands
+etc/skel.obi/.bashrc.d/all/bash_lib
+etc/skel.obi/.bashrc.d/all/bash_lib_exports
