@@ -1,6 +1,11 @@
 #!/bin/bash
+
 script_dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 cd "$script_dir"
+
+export GIT_CONFIG_COUNT=1
+export GIT_CONFIG_KEY_0=safe.directory
+export GIT_CONFIG_VALUE_0="$PWD"
 
 while read source; do
     case "$source" in
@@ -16,7 +21,7 @@ while read source; do
     user="$(stat --printf %G "$target" 2>/dev/null)"
     group="$user"
 
-    on_mac=flase
+    on_mac=false
     if [[ ${_o_os_mac} == "yes" ]]; then
         if [[ $(id -u) == "0" ]]; then
             user="root"
