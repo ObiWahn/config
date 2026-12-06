@@ -26,7 +26,7 @@ add_to_tail_of_PATH() {
 
 source_file(){
     local file_name="$1"
-    local exp_owner="$2"
+    local exp_owner="${2:-}"
 
     if [[ -f "$file_name" ]]; then
         if [[ -z "$exp_owner" ]]; then
@@ -105,21 +105,25 @@ export OBI_BASH_LIB_SOURCED=true
 
 
 # HOST PROFILE - They must be owned by root
-source_file ~/.bashrc.d/host/profile                         root
+source_file ~/.bashrc.d/host/profile                           root
 
 # USER PROFILE - They must be owned by root
-source_file ~/.bashrc.d/user/profile_local                   root
-source_file ~/.bashrc.d/user/profile_${USER}                 root
-source_file ~/.bashrc.d/user/profile_${USER}_${HOSTNAME%%.*} root
-source_file ~/.bashrc.d/user/profile_shared                  root
-source_file ~/.bashrc.d/user/profile_code                    root
-
-#hack for macos and brew
-if [[ ${_o_os_mac} == yes ]]; then
-    for file in /opt/homebrew/etc/obi.profile.d/*; do
-        source_file "$file"
-    done
-fi
+source_file ~/.bashrc.d/user/"profile_${USER}"                 root
+source_file ~/.bashrc.d/user/"profile_${USER}_${HOSTNAME%%.*}" root
+case "$(uname)" in
+    Linux)
+        source_file ~/.bashrc.d/user/profile_linux             root
+        source_file ~/.bashrc.d/user/"profile_${USER}_linux"   root
+    ;;
+    Darwin)
+        source_file ~/.bashrc.d/user/profile_mac               root
+        source_file ~/.bashrc.d/user/"profile_${USER}_mac"     root
+        #hack for macos and brew
+        for file in /opt/homebrew/etc/obi.profile.d/*; do
+            source_file "$file"
+        done
+    ;;
+esac
 
 # Do not pull down!!! (bashrc has to be sourced later)
 export OBI_PROFILE_SOURCED=true

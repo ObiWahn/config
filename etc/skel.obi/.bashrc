@@ -65,15 +65,21 @@ source_file ~/.bashrc.d/user/history
 source_file ~/.bashrc.d/host/"$hostname"
 
 ###THIS USER
-source_file ~/.bashrc.d/user/private
-source_file ~/.bashrc.d/user/ssh_common
-source_file ~/.bashrc.d/user/"ssh_$hostname"
-
 source_file ~/.bashrc.d/user/"$USER"
 source_file ~/.bashrc.d/user/"${USER}_$hostname"
 
+case "$(uname)" in
+    Linux)
+        source_file ~/.bashrc.d/user/linux
+        source_file ~/.bashrc.d/user/"${USER}_linux"
+    ;;
+    Darwin)
+        source_file ~/.bashrc.d/user/mac
+        source_file ~/.bashrc.d/user/"${USER}_mac"
+    ;;
+esac
 
-export PATH="$path_saved"												#define GUARD
+export PATH="$path_saved" #define GUARD
 
 if [[ $obi_late_profile == 'true' ]]; then
     export LD_LIBRARY_PATH="$ld_library_path_saved"
