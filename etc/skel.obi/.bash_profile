@@ -118,10 +118,6 @@ case "$(uname)" in
     Darwin)
         source_file ~/.bashrc.d/user/profile_mac               root
         source_file ~/.bashrc.d/user/"profile_${USER}_mac"     root
-        #hack for macos and brew
-        for file in /opt/homebrew/etc/obi.profile.d/*; do
-            source_file "$file"
-        done
     ;;
 esac
 
