@@ -11,6 +11,7 @@ _o_system_ls=/usr/bin/ls
 _o_system_tmux=/usr/bin/tmux
 _o_system_gnu_grep=/bin/grep
 _o_system_gnu_readlink=/bin/readlink
+_o_system_gnu_stat=/usr/bin/stat
 _o_system_mosh=/usr/bin/mosh
 _o_system_mosh_server=/usr/bin/mosh_server
 
@@ -35,6 +36,7 @@ case "$(uname)" in
         _o_system_tmux=/opt/homebrew/bin/tmux
         _o_system_gnu_grep=/opt/homebrew/opt/grep/libexec/gnubin/grep
         _o_system_gnu_readlink=/opt/homebrew/opt/coreutils/libexec/gnubin/readlink
+        _o_system_gnu_stat=/opt/homebrew/opt/coreutils/libexec/gnubin/stat
         _o_system_mosh=/opt/homebrew/bin/mosh
         _o_system_mosh_server=/opt/homebrew/bin/mosh_server
 
@@ -44,7 +46,7 @@ esac
 
 case "$(uname)" in
     Linux|Darwin)
-        get_own(){ stat -c %U "$(${_o_system_gnu_readlink} -f "$1")"; };
+        get_own(){ "${_o_system_gnu_stat}" -c %U "$("${_o_system_gnu_readlink}" -f "$1")";
         find_port_clean(){ find_port "$@" 2>&1 | tail -n +3; }
         #mac old - get_own(){ stat -f %Su "$1"; };
     ;;
