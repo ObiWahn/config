@@ -6,68 +6,49 @@
 _o_os_linux="no"
 _o_os_mac="no"
 _o_os_windows="no"
+_o_mac_root="no"
 
-_o_system_ls=/usr/bin/ls
-_o_system_tmux=/usr/bin/tmux
-_o_system_gnu_grep=/bin/grep
+# defaults: system tools
+_o_system_ls=/bin/ls
+_o_system_gnu_grep=/usr/bin/grep
 _o_system_gnu_readlink=/bin/readlink
 _o_system_gnu_stat=/usr/bin/stat
-_o_system_mosh=/usr/bin/mosh
-_o_system_mosh_server=/usr/bin/mosh_server
+
+get_own(){ echo "unknown user"; };
 
 case "$(uname)" in
     Linux)
         _o_os_linux="yes"
-
-        # debian in wsl
-        if [[ ! -x _o_system_ls && -x /bin/ls ]]; then
-            _o_system_ls=/bin/ls
-        fi
-
-        find_port(){ netstat -n -l -p "$@"; }
+        get_own(){ /usr/bin/stat -L -c %U "$1"; }
     ;;
     Darwin)
         _o_os_mac="yes"
-        if [[ -x /opt/homebrew/bin/gls ]]; then
-            _o_system_ls=/opt/homebrew/bin/gls
+        get_own(){ /usr/bin/stat -L -f %Su "$1"; }
+
+        # root uses system tools only, nothing from Homebrew
+        if (( EUID == 0 )); then
+            _o_mac_root="yes"
+            unset _o_system_gnu_grep _o_system_gnu_readlink _o_system_gnu_stat
         else
-            _o_system_ls=/bin/ls
+            [[ -x /opt/homebrew/bin/gls ]] && _o_system_ls=/opt/homebrew/bin/gls
+            _o_system_gnu_grep=/opt/homebrew/opt/grep/libexec/gnubin/grep
+            _o_system_gnu_readlink=/opt/homebrew/opt/coreutils/libexec/gnubin/readlink
+            _o_system_gnu_stat=/opt/homebrew/opt/coreutils/libexec/gnubin/stat
         fi
-        _o_system_tmux=/opt/homebrew/bin/tmux
-        _o_system_gnu_grep=/opt/homebrew/opt/grep/libexec/gnubin/grep
-        _o_system_gnu_readlink=/opt/homebrew/opt/coreutils/libexec/gnubin/readlink
-        _o_system_gnu_stat=/opt/homebrew/opt/coreutils/libexec/gnubin/stat
-        _o_system_mosh=/opt/homebrew/bin/mosh
-        _o_system_mosh_server=/opt/homebrew/bin/mosh_server
-
-        find_port(){ sudo /usr/sbin/lsof -n -i -P; }
-    ;;
-esac
-
-case "$(uname)" in
-    Linux|Darwin)
-        get_own(){ "${_o_system_gnu_stat}" -c %U "$("${_o_system_gnu_readlink}" -f "$1")"; }
-        find_port_clean(){ find_port "$@" 2>&1 | tail -n +3; }
-        #mac old - get_own(){ stat -f %Su "$1"; };
     ;;
     *)
         echo "unsupported os"
-        get_own(){ echo "unknown user"; };
     ;;
 esac
 
 export _o_os_linux
 export _o_os_mac
 export _o_os_windows
+export _o_mac_root
 
 export _o_system_ls
-export _o_system_tmux
 export _o_system_gnu_grep
 export _o_system_gnu_readlink
-export _o_system_gnu_sta
-export _o_system_mosh
-export _o_system_mosh_server
+export _o_system_gnu_stat
 
 export -f get_own
-export -f find_port
-export -f find_port_clean

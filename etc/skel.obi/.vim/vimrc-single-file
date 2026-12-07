@@ -127,9 +127,8 @@ set suffixes=.bak,~,.swp,.o,.info,.aux,.log,.dvi,.bbl,.blg,.brf,.cb,.ind,.idx,.i
 set foldmethod=indent
 set foldlevel=99
 
-if has("patch-8.1.0360")
-    set diffopt+=internal,algorithm:patience
-endif
+" not every vim supports this, whatever its patch level says (macOS)
+silent! set diffopt+=internal,algorithm:patience
 " -----------------------------------------------------------
 " Workarounds and fixes
 
