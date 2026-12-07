@@ -24,3 +24,4 @@ etc/skel/setup-scripts
 etc/skel.obi/.bashrc.d/all/commands
 etc/skel.obi/.bashrc.d/all/bash_lib
 etc/skel.obi/.bashrc.d/all/bash_lib_exports
+etc/skel.obi/.bashrc.d/all/bash_system_specific
