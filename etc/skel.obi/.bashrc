@@ -67,6 +67,7 @@ source_file ~/.bashrc.d/host/"$hostname"
 ###THIS USER
 source_file ~/.bashrc.d/user/"$USER"
 source_file ~/.bashrc.d/user/"${USER}_$hostname"
+source_file ~/.bashrc.d/user/"$hostname"
 
 case "$(uname)" in
     Linux)

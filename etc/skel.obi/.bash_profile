@@ -110,15 +110,22 @@ source_file ~/.bashrc.d/host/"profile_${HOSTNAME%%.*}"         root
 
 # USER PROFILE - They must be owned by root
 source_file ~/.bashrc.d/user/"profile_${USER}"                 root
+source_file ~/.bashrc.d/user/"profile_${HOSTNAME%%.*}" root
 source_file ~/.bashrc.d/user/"profile_${USER}_${HOSTNAME%%.*}" root
 case "$(uname)" in
     Linux)
-        source_file ~/.bashrc.d/host/profile_linux             root
+        if (( EUID != 0 )); then
+            source_file ~/.bashrc.d/all/profile_linux          root
+            source_file ~/.bashrc.d/host/profile_linux         root
+        fi
         source_file ~/.bashrc.d/user/profile_linux             root
         source_file ~/.bashrc.d/user/"profile_${USER}_linux"   root
     ;;
     Darwin)
-        source_file ~/.bashrc.d/host/profile_mac               root
+        if (( EUID != 0 )); then
+            source_file ~/.bashrc.d/all/profile_mac            root
+            source_file ~/.bashrc.d/host/profile_mac           root
+        fi
         source_file ~/.bashrc.d/user/profile_mac               root
         source_file ~/.bashrc.d/user/"profile_${USER}_mac"     root
     ;;
