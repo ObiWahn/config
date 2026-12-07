@@ -46,7 +46,7 @@ esac
 
 case "$(uname)" in
     Linux|Darwin)
-        get_own(){ "${_o_system_gnu_stat}" -c %U "$("${_o_system_gnu_readlink}" -f "$1")";
+        get_own(){ "${_o_system_gnu_stat}" -c %U "$("${_o_system_gnu_readlink}" -f "$1")"; }
         find_port_clean(){ find_port "$@" 2>&1 | tail -n +3; }
         #mac old - get_own(){ stat -f %Su "$1"; };
     ;;
@@ -64,6 +64,7 @@ export _o_system_ls
 export _o_system_tmux
 export _o_system_gnu_grep
 export _o_system_gnu_readlink
+export _o_system_gnu_sta
 export _o_system_mosh
 export _o_system_mosh_server
 
