@@ -37,7 +37,6 @@ case "$(uname)" in
         _o_system_gnu_readlink=/opt/homebrew/opt/coreutils/libexec/gnubin/readlink
         _o_system_mosh=/opt/homebrew/bin/mosh
         _o_system_mosh_server=/opt/homebrew/bin/mosh_server
-        PATH="/opt/homebrew/opt/coreutils/libexec/gnubin/:$PATH"
 
         find_port(){ sudo /usr/sbin/lsof -n -i -P; }
     ;;

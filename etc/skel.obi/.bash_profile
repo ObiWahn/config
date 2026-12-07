@@ -9,7 +9,7 @@ export LD_LIBRARY_PATH=""
 
 umask 022
 
-source ~/.bashrc.d/all/bash_system_specific
+source ~/.bashrc.d/all/system_specific
 
 add_to_head_of_PATH() {
 	if [[ -d "$1" ]]; then
