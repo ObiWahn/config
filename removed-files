@@ -1,5 +1,6 @@
 # Files that were dropped from bash-config. remove-dropped deletes them from /etc/skel*.
 # One repo path per line, like in git. Add a line when a file is deleted from the repo.
+# The last line needs a newline, otherwise remove-dropped skips it.
 
 etc/skel.obi/.bashrc.d/all/bash_fzf_completion
 etc/skel.obi/.bashrc.d/all/bash_fzf_key_bindings
