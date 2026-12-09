@@ -29,8 +29,11 @@ else
     _ret_cols=("$_bold$_red" "$_bold$_green")
 
     ## set user and host color
-    _user_color="$_green"
     _host_color="$_green"
+    _user_color="$_green"
+    if (( EUID == 0 )); then
+        _user_color="$_red"
+    fi
 
     ## map user/host names to colors
     # the following file contains functions that do the mapping
