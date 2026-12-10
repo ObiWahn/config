@@ -1,60 +1,55 @@
 #!/bin/bash
+set -uo pipefail
+
+ferr() { echo "ERROR: $*"; exit 1; }
+
+# a failed item is reported and counted, the loop goes on with the next one
+failed=0
+fail() { echo "ERROR: $*" >&2; failed=$((failed + 1)); }
 
 script_dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
-cd "$script_dir"
+cd "$script_dir" || ferr "cd $script_dir failed"
 
 export GIT_CONFIG_COUNT=1
 export GIT_CONFIG_KEY_0=safe.directory
 export GIT_CONFIG_VALUE_0="$PWD"
 
+user="root"
+if [[ ${_o_os_mac:-} == "yes" ]]; then
+    group="wheel"
+else
+    group="root"
+fi
+
+# -t lists every directory before its contents, so parents exist before files are copied
 while read source; do
     case "$source" in
-        *skel*|*cron*)
-        ;;
-        *)
-            echo "ignoring $source"
-            continue
-        ;;
+        etc/cron.hourly*) [[ ${_o_os_mac:-} == "yes" ]] && continue ;;
+        *skel*|*cron*) ;;
+        *) echo "ignoring $source"; continue ;;
     esac
 
     target="/$source"
-    user="$(stat --printf %G "$target" 2>/dev/null)"
-    group="$user"
 
-    on_mac=false
-    if [[ ${_o_os_mac} == "yes" ]]; then
-        if [[ $(id -u) == "0" ]]; then
-            user="root"
-            group="wheel"
-        fi
-        on_mac=true
-        echo "ON MACOS ($user)"
-    else
-        echo "ON LINUX ($user)"
-    fi
-
-    targetdir="${target%/*}"
-    if ! [[ -d "$targetdir" ]];then
-    echo "mkdir -p $targetdir"
-        mkdir -p "$targetdir"
-    fi
-
+    # the symlink test comes first: a symlink to a directory also passes [[ -d ]]
     if [[ -h $source ]]; then
         #copy symlinks into dir
         echo "discoverd symlink switch target to dir"
-        target="$targetdir"
-    fi
-
-    if $on_mac; then
-        [[ "$target" == /etc/cron.hourly/.placeholder ]] && continue
+        target="${target%/*}"
+    elif [[ -d $source ]]; then
+        # directories: owner and mode are ensured on every run, not only when created
+        echo "dir ${target} ($user:$group 755)"
+        mkdir -p "$target" || { fail "mkdir $target failed"; continue; }
+        chmod 755 "$target" || { fail "chmod 755 $target failed"; continue; }
+        chown "$user:$group" "$target" || { fail "chown $user:$group $target failed"; continue; }
+        continue
     fi
 
     echo "copy ./${source} -> ${target} ($user)"
-    rsync -avhq "$source" "$target" || { echo "operation failed"; exit 1; }
-
-    if [[ -n "$user" ]]; then
-        chown -R "$user:$group" "${target}"
-    fi
-
+    rsync -avhq --chmod=D755,Fu=rwX,Fgo=rX "$source" "$target" || { fail "rsync $source -> $target failed"; continue; }
+    chown -R -h "$user:$group" "${target}" || fail "chown $user:$group $target failed"
     echo
-done < <(git ls-tree --name-only -r HEAD)
+
+done < <(git ls-tree --name-only -r -t HEAD)
+
+(( failed == 0 )) || ferr "$failed operation(s) failed, see the ERROR lines above"
