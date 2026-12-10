@@ -46,7 +46,13 @@ while read source; do
     fi
 
     echo "copy ./${source} -> ${target} ($user)"
-    rsync -avhq --chmod=D755,Fu=rwX,Fgo=rX "$source" "$target" || { fail "rsync $source -> $target failed"; continue; }
+    # no rsync --chmod: the openrsync shipped with macOS does not know it
+    rsync -avhq "$source" "$target" || { fail "rsync $source -> $target failed"; continue; }
+    # files get owner rw, group/other r, and x for group/other only if the file already is executable
+    # (same as rsync Fu=rwX,Fgo=rX); not for a symlink, its target was switched to the directory
+    if [[ ! -h $source ]]; then
+        chmod go+rX,go-w,u+rw "$target" || { fail "chmod $target failed"; continue; }
+    fi
     chown -R -h "$user:$group" "${target}" || fail "chown $user:$group $target failed"
     echo
 
