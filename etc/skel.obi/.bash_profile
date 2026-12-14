@@ -109,6 +109,7 @@ source_file ~/.bashrc.d/host/profile                           root
 source_file ~/.bashrc.d/host/"profile_${HOSTNAME%%.*}"         root
 
 # USER PROFILE - They must be owned by root
+source_file ~/.bashrc.d/user/profile                           root
 source_file ~/.bashrc.d/user/"profile_${USER}"                 root
 source_file ~/.bashrc.d/user/"profile_${HOSTNAME%%.*}" root
 source_file ~/.bashrc.d/user/"profile_${USER}_${HOSTNAME%%.*}" root
